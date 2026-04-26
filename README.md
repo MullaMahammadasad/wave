@@ -234,7 +234,7 @@ print(f"Binary: {binary}")
 
 ## 📜 License
 
-Open source - Free to use and modify!
+
 
 ## 🎓 Learn More
 
