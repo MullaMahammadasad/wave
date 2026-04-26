@@ -1,6 +1,6 @@
 """
 Ultrasonic Message Decoder
-Extracts text from ultrasonic audio recordings (18-22 kHz)
+Extracts text from ultrasonic audio recordings (20-22 kHz) - completely inaudible to humans
 """
 
 import numpy as np
@@ -8,13 +8,13 @@ from scipy.io import wavfile
 import sys
 
 class UltrasonicDecoder:
-    def __init__(self, freq_0=18000, freq_1=20000, sample_rate=44100):
+    def __init__(self, freq_0=20000, freq_1=22000, sample_rate=44100):
         """
         Initialize the decoder
         
         Args:
-            freq_0: Frequency representing bit 0 (Hz)
-            freq_1: Frequency representing bit 1 (Hz)
+            freq_0: Frequency representing bit 0 (Hz) - inaudible
+            freq_1: Frequency representing bit 1 (Hz) - inaudible
             sample_rate: Audio sample rate (Hz)
         """
         self.freq_0 = freq_0
@@ -49,8 +49,8 @@ class UltrasonicDecoder:
         fft = np.abs(np.fft.fft(windowed))
         freqs = np.fft.fftfreq(len(audio_chunk), 1/self.sample_rate)
         
-        # Focus on ultrasonic range (15-25 kHz)
-        mask = (freqs > 15000) & (freqs < 25000)
+        # Focus on ultrasonic range (18-24 kHz)
+        mask = (freqs > 18000) & (freqs < 24000)
         fft_filtered = fft * mask
         
         # Find peak frequency
@@ -135,7 +135,8 @@ def main():
     
     print(f"📂 File: {audio_file}")
     print(f"⏱️  Duration: {len(audio_data) / sample_rate:.2f} seconds")
-    print(f"🎵 Sample rate: {sample_rate} Hz\n")
+    print(f"🎵 Sample rate: {sample_rate} Hz")
+    print(f"🔊 Frequency range: 20-22 kHz (completely inaudible to humans)\n")
     
     message, binary = decoder.decode(audio_data)
     
