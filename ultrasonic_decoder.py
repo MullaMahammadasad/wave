@@ -65,11 +65,14 @@ class UltrasonicDecoder:
         binary = binary[32:]
         
         text = ''
-        for i in range(0, len(binary), 8):
+        for i in range(0, len(binary) - 7, 8):  # Changed to ensure complete bytes
             byte = binary[i:i+8]
             if len(byte) == 8:
                 try:
-                    text += chr(int(byte, 2))
+                    char_code = int(byte, 2)
+                    # Only add printable ASCII characters
+                    if 32 <= char_code <= 126:
+                        text += chr(char_code)
                 except:
                     pass
         
