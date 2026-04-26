@@ -65,7 +65,8 @@ class UltrasonicDecoder:
         binary = binary[32:]
         
         text = ''
-        for i in range(0, len(binary) - 7, 8):  # Changed to ensure complete bytes
+        i = 0
+        while i + 8 <= len(binary):
             byte = binary[i:i+8]
             if len(byte) == 8:
                 try:
@@ -75,6 +76,19 @@ class UltrasonicDecoder:
                         text += chr(char_code)
                 except:
                     pass
+            i += 8
+        
+        # Handle last partial byte if it's at least 4 bits
+        if len(binary) % 8 > 4:
+            remaining_bits = binary[i:]
+            # Pad with zeros to make 8 bits
+            padded_byte = remaining_bits.ljust(8, '0')
+            try:
+                char_code = int(padded_byte, 2)
+                if 32 <= char_code <= 126:
+                    text += chr(char_code)
+            except:
+                pass
         
         return text
     
