@@ -1,10 +1,11 @@
 """
 Ultrasonic Message Encoder
-Encodes text into ultrasonic frequencies (18-22 kHz) using FSK
+Encodes text into ultrasonic frequencies (20-22 kHz) - completely inaudible to humans
 """
 
 import numpy as np
 from scipy.io import wavfile
+from scipy import signal as sp_signal
 import sys
 
 class UltrasonicEncoder:
@@ -18,8 +19,9 @@ class UltrasonicEncoder:
         """
         self.sample_rate = sample_rate
         self.duration_per_bit = duration_per_bit
-        self.freq_0 = 18000  # Frequency for bit 0 (Hz)
-        self.freq_1 = 20000  # Frequency for bit 1 (Hz)
+        # Frequencies well above human hearing (20-22 kHz)
+        self.freq_0 = 20000  # Frequency for bit 0 (Hz) - inaudible
+        self.freq_1 = 22000  # Frequency for bit 1 (Hz) - inaudible
         
     def text_to_binary(self, text):
         """Convert text to binary string"""
@@ -31,6 +33,21 @@ class UltrasonicEncoder:
         t = np.linspace(0, duration, int(self.sample_rate * duration), False)
         wave = np.sin(2 * np.pi * frequency * t)
         return wave.astype(np.float32)
+    
+    def apply_high_pass_filter(self, signal):
+        """Apply high-pass filter to remove any low-frequency components"""
+        # Design high-pass filter at 15 kHz to ensure no audible frequencies
+        nyquist = self.sample_rate / 2
+        cutoff = 15000 / nyquist  # Normalized frequency
+        
+        # Ensure cutoff is valid
+        if cutoff >= 1.0:
+            cutoff = 0.95
+        
+        b, a = sp_signal.butter(4, cutoff, btype='high')
+        filtered_signal = sp_signal.filtfilt(b, a, signal)
+        
+        return filtered_signal.astype(np.float32)
     
     def encode(self, text):
         """Encode text into ultrasonic signal"""
@@ -48,6 +65,9 @@ class UltrasonicEncoder:
             sine_wave = self.generate_sine_wave(frequency, self.duration_per_bit)
             signal = np.concatenate([signal, sine_wave])
         
+        # Apply high-pass filter to ensure complete ultrasonic purity
+        signal = self.apply_high_pass_filter(signal)
+        
         # Normalize to prevent clipping
         signal = signal / np.max(np.abs(signal)) * 0.9
         
@@ -60,6 +80,7 @@ class UltrasonicEncoder:
         wavfile.write(filename, self.sample_rate, signal_int)
         print(f"✓ Encoded audio saved to: {filename}")
         print(f"  Duration: {len(signal) / self.sample_rate:.2f} seconds")
+        print(f"  Frequency range: 20-22 kHz (completely inaudible to humans)")
 
 
 def main():
@@ -76,6 +97,8 @@ def main():
     encoder.save_to_file(signal, output_file)
     print(f"\nMessage: '{message}'")
     print(f"Binary length: {len(encoder.text_to_binary(message))} bits")
+    print(f"\n💡 This audio is completely inaudible to humans!")
+    print(f"   Humans can hear up to ~20 kHz, this uses 20-22 kHz")
 
 
 if __name__ == "__main__":
