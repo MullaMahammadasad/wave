@@ -5,7 +5,6 @@ Extracts text from ultrasonic audio recordings (18-22 kHz)
 
 import numpy as np
 from scipy.io import wavfile
-from scipy import signal as sp_signal
 import sys
 
 class UltrasonicDecoder:
@@ -42,8 +41,8 @@ class UltrasonicDecoder:
     
     def detect_frequency(self, audio_chunk):
         """Detect dominant frequency in audio chunk"""
-        # Apply Hann window
-        window = sp_signal.hann(len(audio_chunk))
+        # Apply Hann window (using numpy instead of scipy.signal)
+        window = np.hanning(len(audio_chunk))
         windowed = audio_chunk * window
         
         # Compute FFT
