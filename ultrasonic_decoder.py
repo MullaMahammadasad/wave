@@ -1,6 +1,6 @@
 """
 Ultrasonic Message Decoder
-Extracts text from ultrasonic audio recordings (20-22 kHz) - completely inaudible to humans
+Decodes printable ASCII text from 20-22 kHz FSK audio recordings.
 """
 
 import numpy as np
@@ -26,6 +26,7 @@ class UltrasonicDecoder:
         """Load audio file"""
         try:
             sample_rate, audio_data = wavfile.read(filename)
+            self.sample_rate = sample_rate
             
             # Convert stereo to mono if needed
             if len(audio_data.shape) > 1:
@@ -99,7 +100,7 @@ class UltrasonicDecoder:
         
         print("🔍 Decoding audio...")
         
-        for i in range(0, len(audio_data) - bits_per_sample, bits_per_sample):
+        for i in range(0, len(audio_data) - bits_per_sample + 1, bits_per_sample):
             chunk = audio_data[i:i + bits_per_sample]
             
             if len(chunk) < bits_per_sample:
