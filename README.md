@@ -1,251 +1,79 @@
-````markdown
-# 🔊 Ultrasonic Message Encoder/Decoder
+# Ultrasonic FSK Message Encoder/Decoder
 
-Hide text messages in ultrasonic audio signals (18-22 kHz) that **humans cannot hear** but **mobile phones can capture and decode**!
+A small Python experiment that encodes printable ASCII text as binary frequency-shift keying (FSK) audio and decodes WAV recordings. It is intended for learning and controlled testing, not as a dependable communication or security system.
 
-## 🎯 Features
+## What it does
 
-✓ **Inaudible to Humans** - Uses frequencies above human hearing range (18-22 kHz)
-✓ **Mobile Phone Compatible** - Smartphones can capture and decode the signal
-✓ **Simple to Use** - Easy command-line interface
-✓ **Lossless Encoding** - Perfect message recovery
-✓ **FSK Modulation** - Frequency Shift Keying for reliable encoding
+- Encodes each character as 8 bits.
+- Represents `0` with a 20 kHz tone and `1` with a 22 kHz tone.
+- Adds a fixed 32-bit zero header before the message.
+- Writes mono, 16-bit PCM WAV files.
+- Decodes audio in fixed 0.1-second bit windows using an FFT.
 
-## 🔧 How It Works
+The default sample rate is 44.1 kHz. The 22 kHz tone is close to its Nyquist limit, so playback, recording, and resampling can make decoding unreliable. Audibility and microphone/speaker response vary by person and device; this project does not guarantee inaudibility or phone compatibility.
 
-### Encoding Process
-1. **Text → Binary**: Convert your message to 8-bit binary (e.g., 'A' = 01000001)
-2. **Binary → Frequencies**: 
-   - Bit 0 = 18 kHz sine wave (inaudible)
-   - Bit 1 = 20 kHz sine wave (inaudible)
-3. **Generate Audio**: Concatenate frequency segments
-4. **Save as WAV**: Output as audio file (44.1 kHz sample rate)
+This encoding is not encryption or authentication. Do not use it to protect sensitive information.
 
-### Decoding Process
-1. **Load Audio**: Read the recorded WAV file
-2. **FFT Analysis**: Perform Fast Fourier Transform on each bit segment
-3. **Bit Detection**: Identify dominant frequency (18 kHz = 0, 20 kHz = 1)
-4. **Binary → Text**: Convert extracted binary back to message
+## Requirements
 
-## ⚙️ Installation
+- Python 3.9 or later
+- NumPy
+- SciPy
+
+Install the dependencies:
 
 ```bash
-pip install numpy scipy
+python -m pip install numpy scipy
 ```
 
-## 🚀 Quick Start
+## Command-line usage
 
-### 1. Encode a Message
+Encode a message:
 
 ```bash
 python ultrasonic_encoder.py "Hello World" message.wav
 ```
 
-**Output:**
-```
-✓ Encoded audio saved to: message.wav
-  Duration: 42.5 seconds
-
-Message: 'Hello World'
-Binary length: 88 bits
-```
-
-### 2. Play the Audio
-```bash
-# Use your media player or:
-# On Linux: aplay message.wav
-# On Mac: afplay message.wav
-# On Windows: powershell -c (New-Object Media.SoundPlayer 'message.wav').PlaySync()
-
-# Important: Use HIGH volume! Humans won't hear it, but phones will detect it.
-```
-
-### 3. Record with Mobile Phone
-1. Open any audio recording app (Voice Memos, Audio Recorder, etc.)
-2. Position phone microphone close to speaker
-3. Play the ultrasonic audio file
-4. Record for the full duration
-5. Save the recording as `phone_recording.wav`
-
-### 4. Decode the Message
+Decode a WAV file:
 
 ```bash
-python ultrasonic_decoder.py phone_recording.wav
+python ultrasonic_decoder.py message.wav
 ```
 
-**Output:**
-```
-📂 File: phone_recording.wav
-⏱️  Duration: 42.5 seconds
-🎵 Sample rate: 44100 Hz
+The supported message characters are printable ASCII (`0x20` through `0x7e`). The decoder expects the generated fixed-rate format; it is not a general-purpose audio decoder. Recordings made through real speakers and microphones may not decode correctly.
 
-🔍 Decoding audio...
-📊 Total bits detected: 120
-
-✓ Decoded message: 'Hello World'
-```
-
-## 📊 Technical Specifications
-
-| Parameter | Value |
-|-----------|-------|
-| **Frequency Range** | 18-22 kHz (ultrasonic) |
-| **Bit 0 Frequency** | 18,000 Hz |
-| **Bit 1 Frequency** | 20,000 Hz |
-| **Sample Rate** | 44,100 Hz |
-| **Duration per Bit** | 0.1 seconds |
-| **Bits per Second** | 10 bits/sec |
-| **Audio Format** | WAV (PCM 16-bit) |
-
-## 💡 Examples
-
-### Example 1: Simple Message
-```bash
-$ python ultrasonic_encoder.py "HI" short.wav
-✓ Encoded audio saved to: short.wav
-  Duration: 8.0 seconds
-
-Message: 'HI'
-Binary length: 16 bits
-```
-
-### Example 2: Longer Message
-```bash
-$ python ultrasonic_encoder.py "This is secret" long.wav
-✓ Encoded audio saved to: long.wav
-  Duration: 112.0 seconds
-
-Message: 'This is secret'
-Binary length: 112 bits
-```
-
-### Example 3: Decode Phone Recording
-```bash
-$ python ultrasonic_decoder.py phone_recording.wav
-📂 File: phone_recording.wav
-⏱️  Duration: 50.3 seconds
-🎵 Sample rate: 44100 Hz
-
-🔍 Decoding audio...
-📊 Total bits detected: 112
-
-✓ Decoded message: 'This is secret'
-```
-
-## ⚠️ Important Notes
-
-### Audio Quality
-- Recording quality **directly affects** decoding success
-- Use a **quiet environment** (minimize background noise)
-- Place phone microphone **close to speaker** (5-10 cm)
-- Use **clear, loud playback** (turn up volume)
-- Test with **short messages first**
-
-### File Format Requirements
-- Always use **WAV files** (uncompressed PCM format)
-- **Do NOT use MP3** (loses ultrasonic data due to compression)
-- **Do NOT use compressed formats** (AAC, OGG, FLAC)
-- Phone recording must be WAV or convertible to WAV
-
-### Phone Compatibility
-- Most modern smartphones have microphones that capture 18-22 kHz
-- Some older phones may have frequency cutoffs
-- **Test with your specific device first**
-- iPhone, Android, and most smartphones work well
-
-### Message Length & Duration
-- Each character = 8 bits (8 × 0.1 sec = 0.8 seconds)
-- 10 characters ≈ 8 seconds
-- 50 characters ≈ 40 seconds
-- 100 characters ≈ 80 seconds
-
-## 🛠️ Troubleshooting
-
-### ❌ Message Not Decoding?
-**Solutions:**
-- Increase speaker volume significantly
-- Record in a quieter environment (minimize noise)
-- Place phone microphone closer to speaker
-- Try with shorter messages (2-3 characters) first
-- Check phone microphone sensitivity (test with other apps)
-- Ensure recording is saved as WAV format
-
-### ❌ Audio Sounds Like Noise?
-**This is normal!**
-- Ultrasonic audio often sounds like white noise/distortion to humans
-- This is expected because it's above human hearing range
-- Phones still capture the data correctly
-
-### ❌ Decoding Shows Garbage?
-**Possible causes:**
-- Audio quality too low (background noise)
-- Phone didn't capture enough ultrasonic data
-- Microphone frequency cutoff too low
-- Try re-recording with better conditions
-
-### ❌ Different Message Than Expected?
-**Try:**
-- Re-record with higher volume
-- Reduce background noise
-- Get phone microphone closer to speaker
-- Use a clearer/shorter test message
-
-## 📝 Python API Reference
-
-### Encoding Example
+## Python usage
 
 ```python
 from ultrasonic_encoder import UltrasonicEncoder
-
-# Create encoder
-encoder = UltrasonicEncoder(sample_rate=44100, duration_per_bit=0.1)
-
-# Encode message
-signal = encoder.encode("Hello")
-
-# Save to file
-encoder.save_to_file(signal, "hello.wav")
-```
-
-### Decoding Example
-
-```python
 from ultrasonic_decoder import UltrasonicDecoder
 
-# Create decoder
-decoder = UltrasonicDecoder(freq_0=18000, freq_1=20000, sample_rate=44100)
+encoder = UltrasonicEncoder()
+signal = encoder.encode("Hello")
+encoder.save_to_file(signal, "message.wav")
 
-# Load audio
-audio_data, sample_rate = decoder.load_audio("recorded.wav")
-
-# Decode message
-message, binary = decoder.decode(audio_data)
-print(f"Message: {message}")
-print(f"Binary: {binary}")
+decoder = UltrasonicDecoder()
+audio, sample_rate = decoder.load_audio("message.wav")
+message, bits = decoder.decode(audio)
+print(message)
 ```
 
-## 🔬 Technical Details
+`load_audio` reads the WAV sample rate and uses it when decoding. `decode` returns the decoded message and the detected bit string, including the 32-bit header.
 
-- **Modulation Scheme**: Frequency Shift Keying (FSK)
-- **FFT Window**: Hann window for spectral analysis
-- **Frequency Detection**: Peak detection in 15-25 kHz range
-- **Bit Synchronization**: Fixed timing (0.1 seconds per bit)
-- **Error Detection**: Bit majority voting for robustness
+## Run tests
 
-## 📜 License
+```bash
+python -m unittest discover -s tests -v
+```
 
+## Known limitations
 
+- Fixed 0.1-second bit timing; there is no clock recovery or framing synchronization, so decoding assumes the recording starts at the first bit.
+- No checksum, error correction, or integrity validation.
+- The decoder discards non-printable decoded bytes.
+- Hardware frequency response, room noise, recording gain, and audio processing can cause errors.
+- The 22 kHz tone is close to the Nyquist limit at the default 44.1 kHz sample rate.
 
-## 🎓 Learn More
+## License
 
-- **FSK (Frequency Shift Keying)**: https://en.wikipedia.org/wiki/Frequency-shift_keying
-- **Ultrasonic Sound**: https://en.wikipedia.org/wiki/Ultrasound
-- **FFT (Fast Fourier Transform)**: https://en.wikipedia.org/wiki/Fast_Fourier_transform
-- **Audio Steganography**: https://en.wikipedia.org/wiki/Audio_steganography
-
----
-
-**Happy encoding! 🚀📱**
-
-**Questions or issues?** Check the troubleshooting section above!
-````
+This project is released under the MIT License. See [`LICENSE`](LICENSE).

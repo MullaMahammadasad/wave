@@ -1,6 +1,6 @@
 """
 Ultrasonic Message Encoder
-Encodes text into ultrasonic frequencies (20-22 kHz) - completely inaudible to humans
+Encodes printable ASCII text as 20-22 kHz FSK audio.
 """
 
 import numpy as np
@@ -24,9 +24,12 @@ class UltrasonicEncoder:
         self.freq_1 = 22000  # Frequency for bit 1 (Hz) - inaudible
         
     def text_to_binary(self, text):
-        """Convert text to binary string"""
-        binary = ''.join(format(ord(char), '08b') for char in text)
-        return binary
+        """Convert printable ASCII text to an 8-bit-per-character binary string."""
+        if not isinstance(text, str):
+            raise TypeError("text must be a string")
+        if any(not 32 <= ord(char) <= 126 for char in text):
+            raise ValueError("text must contain printable ASCII characters only")
+        return ''.join(format(ord(char), '08b') for char in text)
     
     def generate_sine_wave(self, frequency, duration):
         """Generate a sine wave at given frequency"""
@@ -80,7 +83,7 @@ class UltrasonicEncoder:
         wavfile.write(filename, self.sample_rate, signal_int)
         print(f"✓ Encoded audio saved to: {filename}")
         print(f"  Duration: {len(signal) / self.sample_rate:.2f} seconds")
-        print(f"  Frequency range: 20-22 kHz (completely inaudible to humans)")
+        print("  Frequencies: 20-22 kHz (audibility depends on listener and hardware)")
 
 
 def main():
@@ -97,8 +100,7 @@ def main():
     encoder.save_to_file(signal, output_file)
     print(f"\nMessage: '{message}'")
     print(f"Binary length: {len(encoder.text_to_binary(message))} bits")
-    print(f"\n💡 This audio is completely inaudible to humans!")
-    print(f"   Humans can hear up to ~20 kHz, this uses 20-22 kHz")
+    print("\nNote: audibility and recording quality depend on the listener and hardware.")
 
 
 if __name__ == "__main__":
